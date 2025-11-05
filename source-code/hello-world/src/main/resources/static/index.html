@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户列表</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .user-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .user-table th,
+        .user-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .user-table th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+        }
+        .user-table tr:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>用户列表</h1>
+        <table class="user-table">
+            <thead>
+                <tr>
+                    <th>姓名</th>
+                    <th>邮箱</th>
+                </tr>
+            </thead>
+            <tbody id="user-list">
+                <!-- 用户数据将通过JavaScript加载 -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // 使用Fetch API获取用户数据
+        fetch('/users')
+            .then(response => response.json())
+            .then(data => {
+                console.log('Response data:', data);
+                console.log('Data type:', typeof data);
+                const userList = document.getElementById('user-list');
+                let users = [];
+                if (Array.isArray(data)) {
+                    users = data;
+                } else if (data.body && Array.isArray(data.body)) {
+                    users = data.body;
+                } else if (data.content && Array.isArray(data.content)) {
+                    users = data.content;
+                }
+                users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.name}</td>
+                        <td>${user.email}</td>
+                    `;
+                    userList.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('加载用户数据失败:', error);
+                const userList = document.getElementById('user-list');
+                userList.innerHTML = '<tr><td colspan="2" style="text-align: center; color: red;">加载用户数据失败</td></tr>';
+            });
+    </script>
+</body>
+</html>
